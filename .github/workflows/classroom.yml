@@ -1,0 +1,47 @@
+name: Autograding Tests
+'on':
+- push
+- repository_dispatch
+permissions:
+  checks: write
+  actions: read
+  contents: read
+jobs:
+  run-autograding-tests:
+    runs-on: ubuntu-latest
+    if: github.actor != 'github-classroom[bot]'
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+    - name: npm run check --workspaces
+      id: npm-run-check-workspaces
+      uses: classroom-resources/autograding-command-grader@v1
+      with:
+        test-name: npm run check --workspaces
+        setup-command: npm install
+        command: npm run check --workspaces
+        timeout: 10
+    - name: npm run lint --workspaces
+      id: npm-run-lint-workspaces
+      uses: classroom-resources/autograding-command-grader@v1
+      with:
+        test-name: npm run lint --workspaces
+        setup-command: npm install
+        command: npm run lint --workspaces
+        timeout: 10
+    - name: npm run test --workspaces
+      id: npm-run-test-workspaces
+      uses: classroom-resources/autograding-command-grader@v1
+      with:
+        test-name: npm run test --workspaces
+        setup-command: npm install
+        command: npm run test --workspaces
+        timeout: 10
+    - name: Autograding Reporter
+      uses: classroom-resources/autograding-grading-reporter@v1
+      env:
+        NPM-RUN-CHECK-WORKSPACES_RESULTS: "${{steps.npm-run-check-workspaces.outputs.result}}"
+        NPM-RUN-LINT-WORKSPACES_RESULTS: "${{steps.npm-run-lint-workspaces.outputs.result}}"
+        NPM-RUN-TEST-WORKSPACES_RESULTS: "${{steps.npm-run-test-workspaces.outputs.result}}"
+      with:
+        runners: npm-run-check-workspaces,npm-run-lint-workspaces,npm-run-test-workspaces

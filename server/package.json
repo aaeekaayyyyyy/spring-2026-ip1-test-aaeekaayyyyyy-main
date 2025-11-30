@@ -1,0 +1,30 @@
+{
+  "name": "@gamenite/server",
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "node --watch ./src/server.ts",
+    "watch": "tsc --watch",
+    "check": "tsc --noEmit",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "start": "MODE=production node src/server.ts",
+    "test": "vitest run --coverage",
+    "vitest": "vitest"
+  },
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "dependencies": {
+    "@gamenite/shared": "^1.0.0",
+    "express": "^5.1.0",
+    "socket.io": "^4.8.1",
+    "zod": "^4.1.12"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.5",
+    "@types/supertest": "^6.0.3",
+    "supertest": "^7.1.4",
+    "vitest": "^4.0.8"
+  }
+}

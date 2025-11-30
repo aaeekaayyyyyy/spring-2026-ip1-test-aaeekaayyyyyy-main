@@ -1,0 +1,75 @@
+import { z } from 'zod';
+import { type SafeUserInfo } from './user.types.ts';
+
+/**
+ * Represents game information needed to load the game page
+ * - `_id`: database key
+ * - `type`: picks which game this is
+ * - `status`: whether the game is waiting, active, or done
+ * - `chat`: id for the game's chat
+ * - `players`: active players for the game
+ * - `createdAt`: when the game was created
+ * - `createdBy`: username of the person who created the game
+ * - `minPlayers`: the minimum number of players required to start the game
+ */
+export interface GameInfo {
+  _id: string;
+  type: GameKey;
+  status: 'waiting' | 'active' | 'done';
+  chat: string;
+  players: SafeUserInfo[];
+  createdAt: Date;
+  createdBy: SafeUserInfo;
+  minPlayers: number;
+}
+
+/**
+ * Represents game information needed to load a view of a game, which may or
+ * may not be in progress.
+ * - `_id`: database key
+ * - `view`: null if the game is still in a waiting-room state, or the game
+ *   view object
+ * - `players`: currently active players for the game
+ */
+export interface GamePlayInfo {
+  _id: string;
+  view: TaggedGameView | null;
+  players: SafeUserInfo[];
+}
+
+/*** TYPES USED IN THE GAMES API ***/
+
+export type GameMakeMovePayload = z.infer<typeof zGameMakeMovePayload>;
+export const zGameMakeMovePayload = z.object({
+  gameId: z.string(),
+  move: z.unknown(),
+});
+
+/*** INDIVIDUAL GAME TYPES ***/
+import type { NimView } from './games/nim.ts';
+export * from './games/nim.ts';
+
+import type { GuessView } from './games/guess.ts';
+export * from './games/guess.ts';
+
+import type { TicTacToeView } from './games/ticTacToe.ts';
+export * from './games/ticTacToe.ts';
+
+/**
+ * A GameKey selects which game is being played. There needs to be exactly one
+ * key for each game.
+ */
+export type GameKey = z.infer<typeof zGameKey>;
+export const zGameKey = z.union([z.literal('nim'), z.literal('guess'), z.literal('tictactoe')]);
+
+/**
+ * The TaggedGameView type allows the views for different game to be
+ * distinguished.
+ *
+ * Each game should have a tagged game view. The `type` should be the game's
+ * GameKey, and the `view` should be the type of the games view.
+ */
+export type TaggedGameView =
+  | { type: 'nim'; view: NimView }
+  | { type: 'guess'; view: GuessView }
+  | { type: 'tictactoe'; view: TicTacToeView };
